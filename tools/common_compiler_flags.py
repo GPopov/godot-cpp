@@ -86,9 +86,16 @@ def generate(env):
                 env.AppendUnique(LINKFLAGS=["/LTCG"])
     else:
         if env["debug_symbols"]:
-            # Adding dwarf-4 explicitly makes stacktraces work with clang builds,
-            # otherwise addr2line doesn't understand them.
-            env.Append(CCFLAGS=["-gdwarf-4"])
+            if env["platform"] == "windows":
+                if using_clang(env):
+                    if env["mingw_clang_pdb"]:
+                        env.AppendUnique(LINKFLAGS=["-Wl,-pdb="])
+                        env.AppendUnique(CCFLAGS=["-gcodeview"])
+            else:
+                # Adding dwarf-4 explicitly makes stacktraces work with clang builds,
+                # otherwise addr2line doesn't understand them.
+                env.Append(CCFLAGS=["-gdwarf-4"])
+
             if env.dev_build:
                 env.Append(CCFLAGS=["-g3"])
             else:
