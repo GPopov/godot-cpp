@@ -91,6 +91,9 @@ def generate(env):
                     if env["mingw_clang_pdb"]:
                         env.AppendUnique(LINKFLAGS=["-Wl,-pdb="])
                         env.AppendUnique(CCFLAGS=["-gcodeview"])
+                        project_root = env.Dir("#").abspath
+                        env.AppendUnique(CCFLAGS=[f'-fdebug-prefix-map="{project_root}"=.'])
+                        env.AppendUnique(LINKFLAGS=[f'-Wl,/pdbsourcepath:.'])
             else:
                 # Adding dwarf-4 explicitly makes stacktraces work with clang builds,
                 # otherwise addr2line doesn't understand them.
